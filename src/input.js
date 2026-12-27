@@ -4,7 +4,7 @@ const fingers = new Map(),
   stickY = 465;
 let draggingSound = null;
 let joy = { id: null, dx: 0, dy: 0 },
-  touchMode = native || matchMedia('(pointer: coarse)').matches;
+  touchMode = native || matchMedia('(pointer: coarse)').matches || navigator.maxTouchPoints > 1;
 const showTouch = () => !local && (pref.controls === 2 || (pref.controls === 0 && touchMode));
 const pads = [{}, {}];
 function clearInput() {
@@ -189,8 +189,8 @@ function joyMove(x, y, tap) {
 }
 
 function point(e) {
-  let a = e.clientX - cw / 2,
-    b = e.clientY - ch / 2;
+  let a = e.clientX - centerX,
+    b = e.clientY - centerY;
   return rot ? [b / viewScale + M, -a / viewScale + 300] : [a / viewScale + M, b / viewScale + 300];
 }
 function actionAt(x, y) {
@@ -274,6 +274,14 @@ cv.addEventListener('pointermove', (e) => {
   } else if (e.pointerType === 'mouse')
     cv.style.cursor = zoneAt(x, y) || (actionAt(x, y) && state === 'play') ? 'pointer' : 'default';
 });
+// Some iPad WebKit builds only grant audio activation on touch release.
+cv.addEventListener(
+  'touchend',
+  () => {
+    if (ready && pref.sound && !document.hidden) audioStart();
+  },
+  { passive: true },
+);
 function lift(e) {
   if (draggingSound?.id === e.pointerId) draggingSound = null;
   if (e.pointerId === joy.id) {

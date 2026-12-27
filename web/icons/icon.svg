@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+ <defs>
+  <linearGradient id="night" x2="1" y2="1"><stop stop-color="#15203f"/><stop offset=".62" stop-color="#07122e"/><stop offset="1" stop-color="#132d50"/></linearGradient>
+  <linearGradient id="fire" x2="1" y2=".65"><stop stop-color="#fff198"/><stop offset=".44" stop-color="#ffac21"/><stop offset="1" stop-color="#f73229"/></linearGradient>
+  <linearGradient id="ice" x2="1" y2=".5"><stop stop-color="#ffffff"/><stop offset=".6" stop-color="#6ff6ff"/><stop offset="1" stop-color="#1075ff"/></linearGradient>
+  <g id="blade" stroke-linejoin="round">
+    <path d="M46 54L131 80 329 296 365 259 389 286 341 334 405 393 379 419 316 358 270 407 245 380 281 342 69 138Z" stroke="#06102e" stroke-width="15"/>
+    <path d="M46 54 306 320 281 342 69 138Z" fill="#fffde1"/>
+    <path d="M267 384 375 275" stroke="#fff5c1" stroke-width="7"/>
+  </g>
+ </defs>
+ <path fill="url(#night)" d="M0 0h512v512H0z"/>
+ <path fill="#ef3829" d="M0 0h95L217 131 123 76 259 227 0 92zM0 147l122 74L0 185z"/>
+ <path fill="#128eff" d="M512 0H369L268 156l121-95-148 157L512 90zM512 153l-130 54 130-15z"/>
+ <circle cx="256" cy="258" r="175" fill="none" stroke="#f5ba40" stroke-width="16" stroke-dasharray="187 25 260 84"/>
+ <g transform="translate(0 4)"><use href="#blade" fill="url(#fire)" transform="translate(26 10)"/>
+ <use href="#blade" fill="url(#ice)" transform="translate(486 10) scale(-1 1)"/></g>
+ <path d="M256 144l15 96 87 19-87 17-15 91-16-91-87-17 87-19z" fill="#ffcc32" stroke="#10152b" stroke-width="6"/>
+ <path fill="white" d="M256 204l12 44 42 11-42 10-12 44-11-44-44-10 44-11z"/>
+</svg>

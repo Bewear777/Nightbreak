@@ -3,6 +3,8 @@
   "private": true,
   "scripts": {
     "build": "node build.mjs",
+    "build:web": "node build-web.mjs",
+    "test:web": "node build-web.mjs && node tests/web.mjs",
     "test": "node build.mjs && node tests/play.mjs"
   },
   "devDependencies": {

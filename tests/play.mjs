@@ -53,8 +53,7 @@ try {
   await wait('state==="play"');
   await p.keyboard.down('d');
   await p.keyboard.down('ArrowLeft');
-  await p.waitForTimeout(80);
-  assert.equal(await ev('fs[0].x>-208&&fs[1].x<208'), true);
+  await wait('fs[0].x > -208 && fs[1].x < 208');
   await p.keyboard.up('d');
   await p.keyboard.up('ArrowLeft');
   await p.keyboard.down('f');

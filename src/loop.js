@@ -92,5 +92,6 @@ Promise.all(
     else setTimeout(warm, 380);
   })
   .catch(() => {
-    document.getElementById('load').textContent = '资源载入失败，请重新打开游戏';
+    if (window.nightbreakWeb) window.nightbreakWeb.failure();
+    else document.getElementById('load').textContent = '资源载入失败，请重新打开游戏';
   });

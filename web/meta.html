@@ -1,0 +1,16 @@
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="极夜对决">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/180.png">
+<link rel="icon" type="image/png" href="./icons/192.png">
+<style>
+  #load { position:relative; z-index:2; width:min(440px,82vw); text-align:center; font-family:-apple-system,system-ui,sans-serif; }
+  #load img { width:clamp(64px,18vmin,112px); border-radius:22%; box-shadow:0 12px 75px #128eff33; }
+  #load h1 { font-size:clamp(26px,7vmin,42px); margin:.44em auto .2em; letter-spacing:.14em; color:#fff; font-weight:900; }
+  #load p { font-size:14px; letter-spacing:.4em; margin:0 0 1.6em; }
+  #bar { margin:0 auto; width:78%; height:5px; background:#203154; transform:skewX(-28deg); overflow:hidden; }
+  #progress { display:block; height:100%; width:0; transition:width .16s; background:linear-gradient(90deg,#ff5825,#ffd638); }
+  #step { margin-top:14px; font:500 14px/1.6 -apple-system,system-ui,sans-serif; letter-spacing:1px; color:#c3dcff; }
+  #retry { margin-top:12px; color:#08132a; border:0; background:#ffd638; padding:12px 34px; font-size:17px; font-weight:750; border-radius:6px; }
+</style>
