@@ -64,6 +64,7 @@ function decodeClip(i) {
   } catch {}
 }
 function audioStart() {
+  if (mutedByPage && !document.hidden) againVisible();
   try {
     if (!soundCtx) {
       soundCtx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'interactive' });

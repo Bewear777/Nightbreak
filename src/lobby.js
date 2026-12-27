@@ -149,6 +149,7 @@ function menu() {
     txt(d < 0 ? '出招表' : '游戏设置', x + 20, 555, 20, milk, 'center', 0.04);
     target(x, 555, 194, 56, d < 0 ? help : settings);
   }
+  if (window.nightbreakWeb) offlineBadge(window.nightbreakWeb);
   iconButton(W - 52, 47, 'sound', toggleSound, 24);
   if (!native && document.documentElement.requestFullscreen)
     iconButton(W - 114, 47, 'full', fullscreen, 24);
@@ -382,6 +383,10 @@ function settingsPanel() {
 }
 function overlayScreen() {
   areas = [];
+  if (overlay === 'offline') {
+    offlinePanel(window.nightbreakWeb);
+    return;
+  }
   if (overlay === 'help') {
     guide();
     return;
@@ -557,4 +562,54 @@ function keysPanel() {
     '#bbd2ec',
   );
   flashBtn(M, 505, 214, 52, '返 回', back);
+}
+
+function offlineBadge(web) {
+  const col = web.pending ? gold : web.cached ? '#75ffd0' : ice;
+  const label = web.pending ? '新版就绪' : web.cached ? '可离线玩' : web.checking ? '正在缓存' : '仅限在线';
+  slab(101, 46, 148, 42, '#041126ef', col, 10, 1.4);
+  if (web.pending) line([48, 50, 57, 41, 66, 50], col, 3);
+  else if (web.cached) line([47, 46, 54, 53, 66, 39], col, 3);
+  else {
+    line([57, 36, 57, 53, 49, 45, 57, 53, 65, 45], col, 2.4);
+    line([46, 57, 67, 57], col, 2);
+  }
+  txt(label, 117, 46, 18, col, 'center', 0.04);
+  target(101, 46, 161, 59, () => {
+    overlay = 'offline';
+    clearInput();
+    areas = [];
+  });
+}
+function offlinePanel(web) {
+  card(694, 422);
+  const ok = web.cached;
+  const heading = web.pending ? '新版已下载' : ok ? '离线游戏已就绪' : '离线资源未就绪';
+  txt(heading, M, 156, 33, ok ? '#75ffd0' : gold, 'center', 0.08);
+  iconButton(M + 288, 143, 'close', back, 23);
+  const lines = web.pending
+    ? ['新版本已在后台准备好。', '点击「更新游戏」重新载入，或关闭所有游戏窗口后再打开。']
+    : !ok
+      ? ['请联网重新载入，允许此网站使用本机存储。', '看到「可离线玩」后再断开网络。']
+      : web.standalone
+        ? [
+            '当前设备已保存游戏资源，可从主屏幕离线启动。',
+            '清除网站数据或系统释放存储空间后需联网重新加载。',
+          ]
+        : [
+            '在 iPad 的 Safari 中，轻点「共享」，选择「添加到主屏幕」。',
+            '如有「作为网页 App 打开」，请保持开启。',
+            '首次从主屏幕进入时，请联网等待「可离线玩」出现。',
+          ];
+  lines.forEach((t, i) =>
+    txt(t, M, lines.length === 3 ? 235 + i * 48 : 254 + i * 58, 21, paper, 'center', 0, 0, 650, 584),
+  );
+  flashBtn(
+    M,
+    430,
+    283,
+    57,
+    web.pending ? '更新游戏' : ok ? '知道了' : '重新载入',
+    web.pending || !ok ? web.reload : back,
+  );
 }

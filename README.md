@@ -1,10 +1,20 @@
 # 极夜对决 · 兵器觉醒
 
-[下载离线版](https://github.com/RichardThunder/Nightbreak/releases/latest) · 11 名斗士 · 4 种模式 · 3 个场地
+[直接进入游戏](https://richardthunder.github.io/Nightbreak/) · [电脑单文件版](https://github.com/RichardThunder/Nightbreak/releases/latest) · 11 名斗士 · 4 种模式 · 3 个场地
 
 ![极夜对决主菜单](docs/lobby.jpg)
 
-从 Release 下载 `Nightbreak-v1.0.0.html`，用现代浏览器打开即可。也可以下载 ZIP，解压后打开其中的 HTML。所有角色、场地、声音和游戏逻辑都在同一个文件内。无须安装或联网。
+## 在 iPad 上玩
+
+1. 在 Safari 打开 [极夜对决](https://richardthunder.github.io/Nightbreak/)。首次进入需联网，约下载 13 MB。
+2. 在 Safari 点「共享」→「添加到主屏幕」。如有「作为网页 App 打开」，保持开启，再点「添加」。
+3. 从主屏幕启动一次，保持联网，等左上角显示 **可离线玩**。此后可以断网启动。横屏游玩更舒适。
+
+「可离线玩」表示这次启动所需的文件都已保存。点左上角可查看说明。若出现「新版就绪」，可在主菜单确认更新。清除网站数据或系统回收缓存后需要重新联网。Safari 标签页和主屏幕 App 的缓存、设置及战绩可能各自独立。
+
+## 在电脑上玩
+
+可以直接访问同一网址。也可以从 Release 下载 `Nightbreak-v1.0.0.html`，用现代浏览器打开即可。也可以下载 ZIP，解压后打开其中的 HTML。所有角色、场地、声音和游戏逻辑都在同一个文件内。无须安装或联网。
 
 ## 第一次玩
 
@@ -33,7 +43,7 @@
 
 - 主菜单用方向键选择，Enter 确认，H 看键位，B 看出招表，C 进入设置。选角时 Tab 切换双方，J / K 调难度或训练对手动作，C 换场地，V 调生命。
 - 对战时 P 或 Esc 暂停，M 静音。训练场用 N 切换目标，R 复位，Tab 切换对手动作。
-- 触屏单人模式支持摇杆和多点按键。横屏操作更舒适。若聊天软件只显示预览，请先将文件保存到本机，再用浏览器打开。
+- 触屏单人模式支持摇杆和多点按键。横屏操作更舒适。iPad 请使用上方的 Safari 链接，文件预览可能无法运行游戏。
 - 轻点拳、腿或气，松开时出招。长按到「蓄满」再松开会使用蓄力招式。双击左右方向可冲刺。
 - 命中前约 0.15 秒点防可完美格挡，格挡气弹可将它反射。命中前约 0.1 秒按闪可触发极限闪避，回复 15 点能量并提前反击。受击时按闪花费 35 点能量解围。
 - 在游戏设置里可分别调整动作音效和背景音乐。柔和模式关闭镜头震动和全屏闪光。精简模式还会减少粒子、残影与背景特效。
@@ -55,3 +65,16 @@ npm test
 `src/assets.js` 保存原版资源，`src/combat.js` 负责战斗和电脑决策，`src/modes.js` 管理试炼与训练。输入、音频、场地、特效和界面各自独立。构建脚本按依赖顺序合并为单文件。
 
 发布前执行 `python3 package-release.py`。脚本会重新构建游戏，在 `dist/` 下生成 HTML、带中文说明的 ZIP 和 SHA-256 校验文件，再回读压缩包逐字节核对。
+
+## 网页版部署
+
+合并到 main 的游戏与网站改动会通过 GitHub Actions 构建并发布到 GitHub Pages。网页构建使用 Node.js 和 FFmpeg，将图集拆分为可复用的 WebP 文件，并把原有音频转为 AAC。仅发布 `dist/site/`。路径相对于项目目录，缓存只管理同一作用域内的游戏文件。
+
+```sh
+npm ci
+npm run build:web
+node node_modules/playwright-core/cli.js install webkit
+npm run test:web
+```
+
+`npm run test:web` 在本机 Chrome 和 Playwright WebKit 下检查触控、横竖屏、音频解码、后台恢复和断网重启。也可以运行 `node tests/web.mjs https://richardthunder.github.io/Nightbreak/` 对线上版本做相同检查。调试本地缓存时请使用 localhost，外网运行需 HTTPS。

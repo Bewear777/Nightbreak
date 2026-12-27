@@ -7,6 +7,8 @@ let W = 1280,
   px = 1,
   cw,
   ch,
+  centerX,
+  centerY,
   viewScale,
   ready = false,
   now = 0,
@@ -219,8 +221,17 @@ const native =
   /; wv\)/i.test(navigator.userAgent) ||
   /Version\/4\.0.*Chrome\/.*Mobile Safari/i.test(navigator.userAgent);
 function resize() {
-  cw = window.innerWidth || document.documentElement.clientWidth;
-  ch = window.innerHeight || document.documentElement.clientHeight;
+  const rect = document.getElementById('safe').getBoundingClientRect();
+  const viewport = window.visualViewport;
+  const left = Math.max(rect.left, viewport?.offsetLeft || 0);
+  const top = Math.max(rect.top, viewport?.offsetTop || 0);
+  const right = Math.min(rect.right, viewport ? viewport.offsetLeft + viewport.width : innerWidth);
+  const bottom = Math.min(rect.bottom, viewport ? viewport.offsetTop + viewport.height : innerHeight);
+  if (right <= left || bottom <= top) return;
+  cw = right - left;
+  ch = bottom - top;
+  centerX = left + cw / 2;
+  centerY = top + ch / 2;
   rot = cw < ch;
   let w = rot ? ch : cw,
     h = rot ? cw : ch;
@@ -228,15 +239,17 @@ function resize() {
   M = W / 2;
   viewScale = Math.min(w / W, h / H);
   px = clamp(viewScale * (window.devicePixelRatio || 1), 0.8, Math.min(1.8, 2250 / W));
-  cv.width = Math.round(W * px);
-  cv.height = Math.round(H * px);
+  const width = Math.round(W * px),
+    height = Math.round(H * px);
+  if (cv.width !== width) cv.width = width;
+  if (cv.height !== height) cv.height = height;
   let rw = W * viewScale,
     rh = H * viewScale;
   Object.assign(cv.style, {
     width: rw + 'px',
     height: rh + 'px',
-    left: (cw - rw) / 2 + 'px',
-    top: (ch - rh) / 2 + 'px',
+    left: centerX - rw / 2 + 'px',
+    top: centerY - rh / 2 + 'px',
     transform: rot ? 'rotate(90deg)' : 'none',
   });
   g.setTransform(cv.width / W, 0, 0, cv.height / H, 0, 0);
@@ -282,15 +295,36 @@ function tuckedAway() {
   if (soundCtx) soundCtx.suspend().catch(() => {});
 }
 function againVisible() {
+  if (document.hidden) return;
   mutedByPage = false;
   last = 0;
   updateMusic();
   if (soundCtx && pref.sound) soundCtx.resume().catch(() => {});
+  // A page may resume before another animation frame has rebuilt the paused hit targets.
+  if (ready && overlay) draw();
 }
 window.addEventListener('blur', tuckedAway);
 window.addEventListener('focus', againVisible);
 document.addEventListener('visibilitychange', () => (document.hidden ? tuckedAway() : againVisible()));
-window.addEventListener('resize', resize);
+let viewportFrame;
+function fitScreen() {
+  if (viewportFrame) return;
+  viewportFrame = requestAnimationFrame(() => {
+    viewportFrame = 0;
+    if (ready) resize();
+  });
+}
+window.addEventListener('resize', fitScreen);
+window.visualViewport?.addEventListener('resize', fitScreen);
+window.addEventListener('orientationchange', () => {
+  fitScreen();
+  setTimeout(fitScreen, 320);
+});
+window.addEventListener('pagehide', tuckedAway);
+window.addEventListener('pageshow', () => {
+  if (!document.hidden) againVisible();
+  fitScreen();
+});
 function fullscreen() {
   try {
     if (document.fullscreenElement) {
