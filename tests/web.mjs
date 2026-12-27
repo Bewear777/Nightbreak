@@ -76,14 +76,14 @@ async function smoke(engine) {
     }
     console.log(engine.name(), browser.version(), url);
     await open(url);
-    assert.equal(await ev('showTouch() && pic.length===23 && pic.every(i=>i.naturalWidth>0)'), true);
+    assert.equal(await ev('showTouch() && pic.length===26 && pic.every(i=>i.naturalWidth>0)'), true);
     const cache = await page.evaluate(async () => {
       let k = (await caches.keys()).find((k) => k.startsWith('nightbreak:'));
       const cache = await caches.open(k);
       return [navigator.serviceWorker.controller?.scriptURL, k, (await cache.keys()).length];
     });
     assert.equal(cache[0], url + 'sw.js');
-    assert.equal(cache[2], 29);
+    assert.equal(cache[2], 32);
     console.log('Installed', cache);
     if (process.env.SNAP)
       await page.screenshot({ path: '.work/' + engine.name() + '.jpg', type: 'jpeg', scale: 'css' });

@@ -4,7 +4,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Script } from 'node:vm';
-import { read, header, bundle } from './build-shared.mjs';
+import { read, header, bundle, fighterAssets } from './build-shared.mjs';
 
 // The site is deliberately isolated from the downloadable release and repository files.
 const site = new URL('./dist/site/', import.meta.url);
@@ -29,7 +29,7 @@ const work = mkdtempSync(join(tmpdir(), 'nightbreak-aac-'));
 let assets;
 try {
   let clips = 0;
-  assets = read('src/assets.js').replace(
+  assets = fighterAssets().replace(
     /"(data:image\/webp;base64,)?([A-Za-z0-9+/=]{1000,})"/g,
     (_, image, raw) => {
       const data = Buffer.from(raw, 'base64');
@@ -71,7 +71,7 @@ const page =
   header
     .slice(0, header.lastIndexOf('<script>'))
     .replace('</head>', read('web/meta.html') + '</head>')
-    .replace('<div id="load">极夜对决　·　兵器觉醒</div>', read('web/loading.html')) +
+    .replace('<div id="load">极夜对决　·　十三斗士</div>', read('web/loading.html')) +
   '<script>\n' +
   boot +
   '\n</script></body></html>\n';
