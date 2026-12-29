@@ -441,12 +441,155 @@ specs.push(
   ],
 );
 const slots = ['rush', 'dragon', 'slide', 'spin', 'special', 'link', 'branch', 'ultra'];
-const forms = Object.fromEntries([...slots, 'nova', 'powerP', 'powerK', 'powerQ'].map((n) => [n, 1]));
+// Motion attacks have their own pose tracks, hit timing and movement.
+const arts = ['pressArc', 'riseArc', 'stepArc', 'backArc', 'castArc', 'finalArc'];
+const artTable = [
+  '熔炉三叩 焰柱冲天 火轮碾地 退烬崩拳 地火连城 九阳裂阵 051 426 47 30 63 405172',
+  '雷针突 雷翼连升 电光剪 云步回鞭 双极电网 雷霆天梯 130 752 631 46 20 164073',
+  '点墨穿云 挑灯问月 伏锋掠雪 藏锋反斩 墨雨落剑 万卷归宗 260 137 42 503 65 631057',
+  '犬牙错 月牙翻 咬踝疾走 返身拔刀 牙轮回旋 狼群夜行 501 427 64 32 05 746102',
+  '绯绸缠 花旋上舞 燕舞低飞 折扇回风 花瓣逐影 千樱落幕 351 602 475 13 56 036152',
+  '液压破 反推升空 履带冲击 后坐炮 轨道轰击 重核过载 61 307 42 150 73 530162',
+  '勾魂引 逆镰挑 暗月铲 撤步绞索 双镰合围 冥河断渡 531 267 40 315 62 165370',
+  '盾沿震 冰棱挑 冻土滑步 退守反压 冻原三脊 极地崩塌 63 147 45 306 72 451632',
+  '影针连闪 飞隼升 贴地残影 空蝉返 雷标齐射 无明千刃 0251 736 42 507 31 416270',
+  '金刚三点 撑杆腾龙 伏虎扫 回马棍 震地钟波 须弥镇海 163 427 54 310 67 630415',
+  '引星潮 银河升轨 星环滑行 逆行占星 陨星坠 星界重构 620 175 43 256 01 713260',
+  '警棍三截 撩棍升击 滑铲截停 撤步封腕 封路闪雷 全域肃清 027 461 43 510 36 405721',
+  '猫爪疾挠 金尾弹天 贴地扑踝 弓背反扑 毛球跳弹 九命追猎 1032 472 40 615 37 641037',
+].map((row, id) => {
+  const v = row.split(' '),
+    pull = [2, 4, 6, 10].includes(id),
+    heavy = [5, 7, 9, 11].includes(id);
+  const shot = [
+    '地面三段递进',
+    '高低双向波',
+    '锁定落剑',
+    '飞轮折返',
+    '三枚追踪花瓣',
+    '定点延迟重炮',
+    '两侧夹击',
+    '逐次冰刺',
+    '高速三连镖',
+    '低空震波',
+    '延迟陨落',
+    '前后两处闪爆',
+    '弹跳双球',
+  ][id];
+  return [
+    [
+      v[0],
+      [
+        '三击引燃挑空',
+        '疾刺浮空',
+        '引剑挑空，残锋追斩',
+        '突咬后翻退开',
+        '聚拢后绸缠挑空',
+        '霸体压碎，削减防御',
+        '吸附挑空，收割回血',
+        '霸体盾击，冻结目标',
+        '突袭后影分身追击',
+        '霸体长棍，杖尖增伤',
+        '引力聚拢挑空',
+        '霸体截停，延长硬直',
+        '快速连挠叠爪印',
+      ][id],
+      v[6],
+      heavy ? 11 : 6,
+      205 + id * 3,
+      pull ? 2 : heavy ? 5 : 12,
+      heavy ? (id === 11 || id === 7 ? 'stay' : 'slam') : 'lift',
+      { gravity: pull, armor: heavy, crush: heavy },
+    ],
+    [v[1], '无敌起跳，空中下砸', v[7], 5, 201, 7, 'slam', { hop: 10 + (id % 4), dive: true, avoid: 10 }],
+    [v[2], '低姿疾进，击倒对手', v[8], 7, 196, 14 + (id % 5), 'slam', { low: true, ground: true }],
+    [v[3], '撤步避击，返身拉近', v[9], 14, 285, 11, 'pull', { avoid: 11, retreat: true, reap: true }],
+    [v[4], shot + ' · 25 能量', v[10], 9, 0, 0, 'cast', { salvo: true }],
+    [
+      v[5],
+      '吸附连袭，终结破防 · 满能量',
+      v[11],
+      7,
+      338,
+      14,
+      'slam',
+      { gravity: true, ground: true, crush: true, blink: [3, 8, 12].includes(id) ? 2 : 0 },
+    ],
+  ];
+});
+function salvo(f, p) {
+  const id = f.id,
+    d = f.dir;
+  function fire(props) {
+    projectile(f, { sigil: true, kind: 'salvo', heavy: true, damage: 12, ...props });
+  }
+  function drop(offset, delay, damage) {
+    fire({ x: p.x + d * offset, y: 406, vy: -15, speed: 0, delay, damage, radius: 103, crush: id === 5 });
+  }
+  switch (id) {
+    case 0:
+    case 7:
+    case 11:
+      for (let j = 0; j < (id === 11 ? 2 : 3); j++)
+        fire({
+          x: p.x + d * (j - 1) * (id === 11 ? 70 : 55),
+          speed: 0,
+          y: 52,
+          vy: 6,
+          life: 19,
+          delay: 12 + j * (id === 7 ? 12 : 8),
+          damage: id === 11 ? 17 : 11,
+          part: j,
+          launch: j === 2,
+        });
+      break;
+    case 2:
+      drop(-48, 0, 10);
+      drop(0, 6, 10);
+      drop(55, 12, 12);
+      break;
+    case 5:
+    case 10:
+      drop(0, id === 5 ? 5 : 15, 34);
+      break;
+    case 6:
+      for (const dir of [-1, 1]) fire({ dir, x: p.x - dir * 242, speed: 11, damage: 16 });
+      break;
+    case 3:
+      fire({ returning: true, speed: 15, damage: 17 });
+      break;
+    case 9:
+      fire({ speed: 12, y: 49, ground: true, damage: 30, launch: true });
+      break;
+    default:
+      const count = id === 1 || id === 12 ? 2 : 3;
+      for (let i = 0; i < count; i++)
+        fire({
+          part: i,
+          y: 55 + i * 58,
+          delay: i * (id === 8 ? 6 : 10),
+          speed: id === 8 ? 23 : 12,
+          homing: id === 4,
+          bounce: id === 12,
+          damage: Math.floor(34 / count),
+        });
+  }
+}
+let rangeIndex = 0;
+function changeRange() {
+  rangeIndex = (rangeIndex + 1) % 4;
+  dummyMode = lesson = 0;
+  resetDrill();
+}
+
+const forms = Object.fromEntries(
+  [...arts, ...slots, 'nova', 'powerP', 'powerK', 'powerQ'].map((n) => [n, 1]),
+);
 const signature = specs.map((s) => s[4]);
 const normals = ['jab', 'cross', 'kick', 'knee'],
   airMoves = ['airP', 'airK', 'airEnd'],
   finishers = ['upper', 'high', 'rise'];
-const isSuper = (n) => n === 'ultra' || n === 'nova';
+const isSuper = (n) => n === 'ultra' || n === 'nova' || n === 'finalArc';
 const normalKeys = ['jab', 'cross', 'upper', 'kick', 'knee', 'high', 'airP', 'airK', 'airEnd'];
 const weaponPoses = styles.map((s, id) => {
   FIGHTERS[id].tag = s[0];
@@ -609,10 +752,11 @@ function attack(f, n) {
       drive = tune[+leg];
       opts = { crush: leg, ...tune[2 + Number(leg)] };
     } else {
-      const spec = specs[id][idx];
+      const spec = artTable[id][arts.indexOf(n)] || specs[id][idx];
+      if (idx < 0) idx = arts.indexOf(n) % 3;
       [name, , ph, s, reach, drive, ending] = spec;
       opts = { ...spec[7] };
-      if (n === 'special') {
+      if (n === 'special' || n === 'castArc') {
         barEnergy(f, -SKILL_COST);
         fx('guard', 1.63, 0.72);
       }
@@ -687,6 +831,11 @@ function attack(f, n) {
     origin: f.x,
     from: f.dir,
   };
+  if (arts.includes(n)) {
+    const a = f.atk;
+    a.beats = frames.map((_, j) => (j === frames.length - 1 ? 9 : 4 + ((id + j + arts.indexOf(n)) % 4)));
+    a.active = a.beats.reduce((x, y) => x + y);
+  }
   if (n === 'special' && id === 12) {
     f.atk.beats = [6, 9, 7];
     f.atk.active = 22;
@@ -706,7 +855,7 @@ function tryMove(f, key, dx) {
     dash(f, dx || f.dir);
     return true;
   }
-  if ((key === 'U' || key === 'nova') && f.energy < 100) {
+  if ((key === 'U' || isSuper(key)) && f.energy < 100) {
     if (!f.i || local) setMsg('必杀需要满能量 · 当前 ' + f.energy + ' / 100', f.i);
     return true;
   }
@@ -719,7 +868,15 @@ function tryMove(f, key, dx) {
     chain = false;
     a = null;
   }
-  if (a && !chain) return false;
+  const cancel =
+    a &&
+    a.hit &&
+    a.last &&
+    !p.block &&
+    a.t >= a.s + 2 &&
+    ((slots.slice(0, 7).includes(a.n) && arts.includes(key)) ||
+      (arts.slice(0, 4).includes(a.n) && key === 'finalArc'));
+  if (a && !chain && !cancel) return false;
   if (f.y > 0) {
     if (!basic || f.airStep >= 3) return false;
     attack(f, f.airStep >= 2 ? 'airEnd' : key === 'P' ? 'airP' : 'airK');
@@ -732,7 +889,7 @@ function tryMove(f, key, dx) {
     }
     return false;
   }
-  if (key === 'special' && f.energy < SKILL_COST) {
+  if ((key === 'special' || key === 'castArc') && f.energy < SKILL_COST) {
     if (!f.i || local) setMsg('专属技需要 25 能量 · 当前 ' + f.energy, f.i);
     return true;
   }
@@ -762,6 +919,7 @@ function tryMove(f, key, dx) {
       : key === 'Q'
         ? 'wave'
         : key;
+  if (cancel) setMsg('命中取消 · ' + artTable[f.id][arts.indexOf(n)][0], f.i);
   attack(f, n);
   if (basic) {
     f.atk.route = (prev === 'jab' ? 'P' : prev === 'kick' ? 'K' : '') + key;
@@ -789,6 +947,7 @@ function runMove(f, p) {
   if (step === -2) fx('whoosh', id === 5 ? 0.8 : id === 8 ? 1.93 : 1.36, 0.54);
   if (o.retreat && step < 0) f.x -= f.dir * 4.3;
   if (step === 0) {
+    if (o.salvo) salvo(f, p);
     if (o.shot) castGroup(f, o.shot);
     if (o.hop) {
       f.y = 1;
@@ -836,7 +995,10 @@ function runMove(f, p) {
                   : count > 2
                     ? 6
                     : 8;
-        if (n === 'tech') a.damage = a.last ? 14 : Math.ceil(13 / (count - 1));
+        if (n === 'finalArc') {
+          a.damage = a.last ? 31 : 10;
+          o.crush = a.last;
+        } else if (n === 'tech') a.damage = a.last ? 14 : Math.ceil(13 / (count - 1));
         else if (!ult && n !== 'special' && !power) {
           a.damage += a.last ? [1, 0, 0, -1, -1, 4, 0, 2, -2, 1, -1, 1, -1][id] : 0;
         }
@@ -1264,6 +1426,10 @@ function separate() {
     gap = space - Math.abs(delta);
   if (gap > 0) {
     let dir = sign(delta);
+    if (training && !dummyMode) {
+      a.x = clamp(b.x - dir * space, -world, world);
+      return;
+    }
     a.x = clamp(a.x - (dir * gap) / 2, -world, world);
     b.x = clamp(a.x + dir * space, -world, world);
     a.x = clamp(b.x - dir * space, -world, world);
@@ -1395,6 +1561,40 @@ function onHit(f, p, a, dir, y) {
     fin = a.last,
     kind = a.kind,
     ult = isSuper(n);
+  if (n === 'backArc' && fin) {
+    p.knock = -dir * clamp((Math.abs(p.x - f.x) - 112) / 5, 0, 29);
+    p.stun = 28;
+  }
+  if (a.sigil) {
+    if (id === 1 && a.part === 1) extra(f, p, 'bolt', 9, 5);
+    if (id === 7 && a.part === 1) freeze(f, p, 25);
+    if (id === 11) {
+      trace(f, p.x, 109, 'badge', 18);
+      p.stun = 31;
+      p.knock = 0;
+    }
+    if (id === 10) {
+      p.knock = -dir * 14;
+      p.stun = 31;
+    }
+  }
+  if (n === 'pressArc' && fin) {
+    if (id === 3) {
+      f.vx = -dir * 6;
+      f.vy = 7;
+      f.y = 1;
+    }
+    if (id === 5) {
+      p.guard = Math.max(0, p.guard - 18);
+      trace(f, p.x, 90, 'counter', 14);
+    }
+    if (id === 7) freeze(f, p, 31);
+    if (id === 8) extra(f, p, 'shadow', 10, 7);
+    if (id === 11) {
+      p.stun = 34;
+      trace(f, p.x, 105, 'badge', 18);
+    }
+  }
   if (id === 12) pawContact(f, p, a);
   if (id === 11 && kind === 'cordon') {
     p.stun = Math.max(p.stun, 33);
@@ -1623,7 +1823,7 @@ function drill(f, p) {
     aim = sign(p.x - f.x);
   const neutral = { x: 0, guard: false, low: false, held: '' };
   if (!dummyMode) {
-    if (!p.comboLife && !f.stun && !f.down && !f.y && gap > 197) neutral.x = aim;
+    f.knock = f.vx = 0;
     return neutral;
   }
   if (f.stun || f.y || f.down) return neutral;
@@ -1764,7 +1964,7 @@ function updateShots() {
       s.life = 1;
     }
     if (s.returning) {
-      if (!s.back && (s.age >= 24 || Math.abs(s.x) >= world + 15)) {
+      if (!s.back && (s.age >= (s.sigil ? 61 : 24) || Math.abs(s.x) >= world + 15)) {
         s.back = true;
         s.dir = -s.dir;
         s.spent = false;
@@ -1798,6 +1998,7 @@ function updateShots() {
         {
           n: 'wave',
           kind: s.kind,
+          sigil: s.sigil,
           opts: { crush: s.crush },
           ending: s.launch ? 'lift' : 'stay',
           last: !!s.launch,
@@ -1820,6 +2021,7 @@ function updateShots() {
         s.life = 90;
         s.field = s.beam = s.returning = s.pillar = s.homing = s.spent = false;
         s.pattern = '';
+        s.sigil = false;
         s.vy = 0;
         s.arm = 0;
         s.radius = 72;
@@ -2053,8 +2255,11 @@ function simulate() {
     if (!a.comboLife && !b.stun && !b.down && !b.y) b.hp = b.lag = HP;
     if (!b.comboLife && !a.stun && !a.down && !a.y) a.hp = a.lag = HP;
   }
+  const lock = training && !dummyMode,
+    anchor = b.x;
   advance(a, b, playerInput());
   advance(b, a, ai);
+  if (lock) b.x = anchor;
   separate();
   if (!superCut) {
     let s1 = strike(a, b),
@@ -2063,6 +2268,10 @@ function simulate() {
     if (s2 && (!s2[2].opts?.mirror || b.atk)) contact(...s2);
     updateShots();
     delayedHits();
+  }
+  if (lock) {
+    b.x = anchor;
+    b.vx = b.knock = 0;
   }
   camera();
   if (!clock || !a.hp || !b.hp) finishRound();

@@ -43,7 +43,7 @@ export async function testControls(p) {
   await p.keyboard.up('s');
   await p.keyboard.up('x');
   await keys('z');
-  assert.equal(await ev('fs[0].buffer'), 'rush');
+  assert.equal(await ev('fs[0].buffer'), 'pressArc');
   await ev('resetDrill();state="play"');
   await p.keyboard.down('z');
   await ev('for(let j=0;j<44;j++)simulate()');

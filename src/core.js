@@ -1,5 +1,5 @@
-const cv = document.getElementById('game'),
-  g = cv.getContext('2d', { alpha: false });
+const cv = document.getElementById('game');
+let g = cv.getContext('2d', { alpha: false });
 let W = 1280,
   H = 600,
   M = 640,

@@ -509,6 +509,7 @@ function paintShot(s) {
   g.save();
   g.translate(s.x, -s.y);
   g.scale(s.dir, 1);
+  if (s.sigil) sigilFX(s, c);
   if (weaponShot(s, c, t)) {
     g.restore();
     return;
@@ -950,7 +951,7 @@ function actor(f) {
     g.rotate(-f.dir * (f.slam ? 0.92 : clamp(0.24 - f.vy * 0.024, 0.09, 0.65)));
     sprite(f.id, pose, 0, 101, f.dir, 1, f.flash > 0);
     g.restore();
-  } else sprite(f.id, pose, f.x, -f.y + dy + attackOffset(f), f.dir, 1, f.flash > 0);
+  } else litActor(f, pose, dy, p);
   if (pads[f.i].charge?.level >= 10) energyFX(f, p);
   if (f.parry) {
     g.save();
@@ -1007,7 +1008,14 @@ function arena() {
   let front = fs[1].atk || fs[1].y > 0 ? 1 : 0;
   actor(fs[1 - front]);
   actor(fs[front]);
-  for (let b of bullets) if (!b.delay) paintShot(b);
+  for (let b of bullets) {
+    if (!b.delay) paintShot(b);
+    else if (b.sigil && !b.speed) {
+      const c = FIGHTERS[b.skin];
+      oval(b.x, -5, 50 + b.delay, 12, null, c.light, 2);
+      line([b.x - 9, -44, b.x, -32, b.x + 9, -44], c.accent, 4);
+    }
+  }
   paintTraces();
   renderFx();
   g.restore();
@@ -1018,4 +1026,104 @@ function arena() {
     box(0, 0, W, H, '#fffce0');
     g.restore();
   }
+}
+// Cache lit cutouts by pose. Keep alpha edges intact, including hair and weapon tips.
+const litFrames = new Map();
+function litActor(f, pose, dy, p) {
+  const a = f.atk,
+    secret = a && arts.includes(a.n),
+    y = -f.y + dy + attackOffset(f);
+  if (soft() || f.flash || pose < 0) return sprite(f.id, pose, f.x, y, f.dir, 1, f.flash > 0);
+  const key = f.id * 100 + pose;
+  let img = litFrames.get(key);
+  if (!img) {
+    img = document.createElement('canvas');
+    img.width = 840;
+    img.height = 480;
+    const ctx = g;
+    try {
+      g = img.getContext('2d');
+      sprite(f.id, pose, 370, 411, 1, 1, false);
+      g.globalCompositeOperation = 'source-atop';
+      g.fillStyle = grad(268, 377, 492, 180, '#0e103e68', '#14134a11', '#ffe2ab12', p.light + '4a');
+      g.fillRect(0, 0, 840, 480);
+    } finally {
+      g = ctx;
+    }
+    if (litFrames.size >= 24) litFrames.delete(litFrames.keys().next().value);
+    litFrames.set(key, img);
+  }
+  g.save();
+  g.translate(f.x, y);
+  g.scale(f.dir, 1);
+  if (secret) {
+    const t = clamp((a.t - a.s) / a.active, 0, 1),
+      swing = Math.sin(t * PI);
+    const lean = [0.12, -0.2, 0.19, -0.1, -0.06, 0.08][arts.indexOf(a.n)];
+    g.transform(1, -0.025 * swing, -lean * swing, 1 + (a.n === 'stepArc' ? -0.14 : 0.04) * swing, 0, 0);
+    if (swing > 0.01) {
+      g.save();
+      g.globalCompositeOperation = 'lighter';
+      for (let i = 1; i <= 3; i++) {
+        g.globalAlpha = (0.16 * swing) / i;
+        g.drawImage(img, -370 - i * 22, -411 + (a.n === 'riseArc' ? i * 20 : 0));
+      }
+      g.restore();
+    }
+  }
+  g.drawImage(img, -370, -411);
+  if (secret && a.t >= a.s && a.t < a.s + a.active) {
+    const t = (a.t - a.s) / a.active,
+      j = arts.indexOf(a.n);
+    g.globalCompositeOperation = 'lighter';
+    if (j === 5) {
+      orbit(0, -110, 148, t * 4, p, true);
+      for (let k = 0; k < 6; k++)
+        star(
+          Math.cos(t * 6 + (k * PI) / 3) * 148,
+          -110 + Math.sin(t * 6 + (k * PI) / 3) * 148,
+          10,
+          p.light,
+          4,
+          0.28,
+          t,
+        );
+    }
+    if (j === 4) orbit(83, -106, 55, t * 5, p, true);
+    else if (j === 2) for (let k = 0; k < 4; k++) slash(32, -12 - k * 7, 138 - k * 20, 0, -12, 6, p);
+    else if (j === 1) slash(70, -114, 144, -1.34, 48, 13, p);
+    else if (j === 3) slash(93, -110, 120, 0.5 - t, -60, 12, p);
+    else for (let k = 0; k < 3; k++) slash(116, -90 - k * 16, 110, Math.sin(t * 6) * 0.53, -26, 5, p);
+  }
+  g.restore();
+}
+function sigilFX(s, c) {
+  g.save();
+  g.globalCompositeOperation = 'lighter';
+  const t = s.age * 0.19;
+  if (s.skin === 11) {
+    for (const i of [-1, 1])
+      oval(0, 0, 24 + s.age * 2, 36 + s.age * 2, null, i < 0 ? '#ff365f' : '#42cdff', i < 0 ? 8 : 4);
+    star(0, 0, 39, milk, 5, 0.54, t);
+  } else if (s.skin === 12) {
+    for (let j = 0; j < 4; j++) oval(17 * j - 25, -28 + Math.abs(j - 1.5) * 7, 6, 9, milk);
+    oval(0, 1, 20, 14, gold);
+  } else if ([2, 5, 10].includes(s.skin)) {
+    for (let i = -1; i <= 1; i++) slash(i * 14, -46, 70, PI / 2, i * 9, 8, c);
+  } else if ([0, 7].includes(s.skin)) {
+    for (let i = -1; i <= 1; i++) facet(i * 20, 0, 47, 3, -PI / 2 + i * 0.2, c.dark, c.light, 3);
+  } else if ([3, 6, 9].includes(s.skin)) {
+    for (let j = 0; j < 3; j++) {
+      g.rotate((2 * PI) / 3);
+      slash(0, 0, 46, t, 28, 8, c);
+    }
+  } else if (s.skin === 4) {
+    for (let j = 0; j < 6; j++) {
+      g.rotate(PI / 3);
+      oval(24, 0, 18, 8, c.accent, c.light, 2);
+    }
+  } else {
+    for (let j = -1; j <= 1; j++) line([-85, j * 16, -42, -j * 9, 18, 0], c.light, 3);
+  }
+  g.restore();
 }

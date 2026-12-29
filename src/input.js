@@ -51,10 +51,10 @@ function readMotion(k, i = 0) {
       .replace(/(.)\1+/g, '$1');
   const long = str(85),
     short = str(52);
-  if (k !== 'Q' && /23?6[31]?23?6$/.test(long)) return 'nova';
-  if (k === 'P' && /6[31]?23[26]?$/.test(short)) return 'dragon';
-  if (/23?6$/.test(short)) return k === 'Q' ? 'special' : k === 'P' ? 'rush' : 'slide';
-  if (k === 'K' && /21?4$/.test(short)) return 'spin';
+  if (k !== 'Q' && /23?6[31]?23?6$/.test(long)) return 'finalArc';
+  if (k === 'P' && /6[31]?23[26]?$/.test(short)) return 'riseArc';
+  if (/23?6$/.test(short)) return k === 'Q' ? 'castArc' : k === 'P' ? 'pressArc' : 'stepArc';
+  if (k === 'K' && /21?4$/.test(short)) return 'backArc';
   const d = end.d === 3 ? 6 : end.d === 1 ? 4 : end.d;
   return shortcuts[d]?.[k] || '';
 }
@@ -388,8 +388,9 @@ function uiKey(code) {
     help();
     return true;
   }
-  if (training && /^(KeyR|KeyN|Tab)$/.test(code)) {
-    if (code === 'KeyR') resetDrill();
+  if (training && /^(KeyR|KeyN|Tab|F2)$/.test(code)) {
+    if (code === 'F2') changeRange();
+    else if (code === 'KeyR') resetDrill();
     else if (code === 'Tab') changeDummy();
     else setLesson(lesson + 1);
     return true;

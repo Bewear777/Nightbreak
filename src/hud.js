@@ -223,7 +223,18 @@ function controls() {
     );
     if (readyMove && (!charge || charge.level < 10)) {
       const si = readyMove === 'nova' ? 7 : slots.indexOf(readyMove);
-      txt(specs[a.id][si][0], c, b + 17, 17, full || push ? ink : milk, 'center', 0.04, 2, 850, r * 1.73);
+      txt(
+        (artTable[a.id][arts.indexOf(readyMove)] || specs[a.id][si])[0],
+        c,
+        b + 17,
+        17,
+        full || push ? ink : milk,
+        'center',
+        0.04,
+        2,
+        850,
+        r * 1.73,
+      );
     }
     if (k === 'E' && under)
       txt(
@@ -270,8 +281,17 @@ function superScreen() {
   }
   head(f.id, -d * 231, 273, 268, 235, d);
   g.restore();
-  txt(p.ult, d * 101, 251, 63, milk, 'center', 0.17, 7);
-  txt(f.atk && f.atk.n === 'nova' ? '超  必  杀' : '必  杀  技', d * 97, 303, 21, p.tint, 'center', 0.08, 3);
+  txt(f.atk?.name || p.ult, d * 101, 251, 63, milk, 'center', 0.17, 7);
+  txt(
+    f.atk?.n === 'finalArc' ? '秘  奥  义' : f.atk && f.atk.n === 'nova' ? '超  必  杀' : '必  杀  技',
+    d * 97,
+    303,
+    21,
+    p.tint,
+    'center',
+    0.08,
+    3,
+  );
   g.restore();
 }
 const commandsList = ['P', 'K', 'G', 'Q', 'U', 'E'],
@@ -375,7 +395,7 @@ function liveGuide() {
     slab(x, y, w, touch ? 72 : 67, '#04112af2', '#7497c6bb', 10, 1.5);
     const cleared = lesson && record.lessons & (1 << lesson);
     txt(
-      (lesson ? lesson + ' / 7   ' : '') + (done ? '✓  ' + name + '  完成' : name + (cleared ? '  ✓' : '')),
+      (lesson ? lesson + ' / 9   ' : '') + (done ? '✓  ' + name + '  完成' : name + (cleared ? '  ✓' : '')),
       x,
       y - 13,
       19,
@@ -386,7 +406,7 @@ function liveGuide() {
       900,
       w - 78,
     );
-    if (lesson === 2 || (!lesson && !dummyMode)) {
+    if (lesson === 2 || (!lesson && !dummyMode && !rangeIndex)) {
       const code = routes[f.id][0],
         prefix = f.atk?.route || '';
       const progress = f.atk?.n === 'tech' ? 3 : code.startsWith(prefix) ? prefix.length : 0;
@@ -415,6 +435,17 @@ function liveGuide() {
     }
     const bx = touch ? x : M - w / 2 - 104,
       by = touch ? 455 : y;
+    const rx = touch ? bx : bx + 43,
+      ry = touch ? by - 49 : by + 49;
+    slab(rx, ry, 82, 42, '#10213bf5', gold, 8, 1.3);
+    txt(
+      (touch ? '' : 'F2 ') + (lesson || dummyMode ? '测距' : ['近距', '中距', '远距', '极远'][rangeIndex]),
+      rx,
+      ry,
+      17,
+      gold,
+    );
+    target(rx, ry, 84, 45, changeRange);
     for (let i = 0; i < 2; i++) {
       let xx = bx + (i - 0.5) * 86;
       slab(xx, by, 79, 43, '#0a1a34ef', '#93b0cc', 8, 1.3);

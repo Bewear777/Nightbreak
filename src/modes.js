@@ -124,8 +124,9 @@ function roundStart() {
   fx('whoosh', 0.8, 0.8);
   if (training) {
     fs[0].energy = 100;
-    fs[0].x = -72;
-    fs[1].x = 72;
+    fs[1].x = lesson || dummyMode ? 72 : [72, 155, 270, 392][rangeIndex];
+    if (lesson === 8) fs[1].x = 330;
+    fs[0].x = -fs[1].x;
     age = 27;
     if (lesson === 5 || lesson === 7) {
       fs[0].x = -190;
@@ -200,7 +201,12 @@ function lessons() {
   const f = pref.who,
     hint = (cmd) => (showTouch() ? cmd : pcKeys(cmd).join(' · '));
   return [
-    ['自由练习', '试试 ' + moveKeys(routes[f][0]) + ' · ' + routes[f][1]],
+    [
+      '自由练习',
+      rangeIndex && !dummyMode
+        ? hint('↓↘→气') + ' · ' + artTable[f][4][0]
+        : '试试 ' + moveKeys(routes[f][0]) + ' · ' + routes[f][1],
+    ],
     ['连续命中', '近身按 ' + hint('拳拳拳') + '，打出 3 连击'],
     [routes[f][1], '近身依次按 ' + moveKeys(routes[f][0]) + '，用专属连段命中'],
     ['蓄力挑空', '长按 ' + hint('拳') + ' 至蓄满，松开命中'],
@@ -208,6 +214,8 @@ function lessons() {
     ['反弹气弹', '气弹碰到前一瞬按 ' + hint('防')],
     ['必杀收尾', '靠近后按 ' + hint('绝') + '，命中对手'],
     ['极限闪避', '气弹贴近前按 ' + hint('闪') + '，成功后可反击'],
+    ['远距命中', hint('↓↘→气') + ' · 用' + artTable[f][4][0] + '击中远靶'],
+    ['秘奥义', hint('↓↘→↓↘→拳') + ' · 完整输入两次前摇杆弧线'],
   ];
 }
 function setLesson(n) {
@@ -231,6 +239,8 @@ function practiceCheck(f, a, reflected = false) {
     reflected,
     isSuper(a?.n),
     a?.n === 'evade',
+    a?.sigil,
+    a?.n === 'finalArc',
   ][lesson];
   if (ok) {
     lessonDone = true;
