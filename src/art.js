@@ -204,7 +204,7 @@ function moto(x, y) {
     line([a, y, a + d * 62, y], grad(a, y, a + d * 64, y, '#ffce45', '#ffce4500'), 2);
     slab(a, y, 7, 7, gold, null, 3);
   }
-  txt('十  三  斗  士', x, y, 19, gold, 'center', 0.14, 3);
+  line([x - 89, y, x + 89, y], grad(x - 89, y, x + 89, y, '#ffce4500', '#ffce45', '#ffce4500'), 1.5);
 }
 function skybits(hot = false) {
   let warm = hot || stageScene() === 1;
@@ -482,7 +482,7 @@ function guide() {
       move(5, '←拳'),
       move(6, '↓腿'),
       move(4, '→气', ' · 25 能量'),
-      move(7, '↓气', ' · 满能量'),
+      move(8, '↓气', ' · 35 能量'),
     ],
     [
       [routes[id][1], keyCN(routes[id][0]), routes[id][2]],
@@ -502,7 +502,7 @@ function guide() {
       secret(4, '↓↘→气'),
       secret(5, '↓↘→↓↘→拳'),
       [names[0], '气', '轻点发射，长按蓄力可改变招式'],
-      ['一键必杀', '绝', '满能量直接释放，威力略低于超必杀'],
+      ['一键必杀', '绝', '满能量直接释放，与秘奥义不同'],
     ],
     [
       ['普通格挡', '按住防', '防御条耗尽会破防，松开自动恢复'],

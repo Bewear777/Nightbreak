@@ -181,6 +181,9 @@ function controls() {
                 : Math.min(1, a.energy / BREAK_COST)
               : 1 - a.rollCD / (hasBoon('wind') ? 33 : 54)
             : 1;
+    if (k === 'Q' && ['special','castArc','downArt'].includes(readyMove)) {
+      meter = Math.min(1, a.energy / (readyMove === 'downArt' ? DOWN_COST : SKILL_COST));
+    }
     if (charge && charge.key === k && charge.level > 7) {
       meter = charge.level / chargeTime(a);
       full = meter === 1;
@@ -222,7 +225,7 @@ function controls() {
       900,
     );
     if (readyMove && (!charge || charge.level < 10)) {
-      const si = readyMove === 'nova' ? 7 : slots.indexOf(readyMove);
+      const si = slots.indexOf(readyMove);
       txt(
         (artTable[a.id][arts.indexOf(readyMove)] || specs[a.id][si])[0],
         c,
@@ -283,7 +286,7 @@ function superScreen() {
   g.restore();
   txt(f.atk?.name || p.ult, d * 101, 251, 63, milk, 'center', 0.17, 7);
   txt(
-    f.atk?.n === 'finalArc' ? '秘  奥  义' : f.atk && f.atk.n === 'nova' ? '超  必  杀' : '必  杀  技',
+    f.atk?.n === 'finalArc' ? '秘  奥  义' : '必  杀  技',
     d * 97,
     303,
     21,

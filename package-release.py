@@ -10,7 +10,7 @@ name = f"Nightbreak-{version}"
 run(["node", "build.mjs"], cwd=root, check=True)
 dist = root / "dist"
 dist.mkdir(exist_ok=True)
-game = root / "极夜对决-十三斗士.html"
+game = root / "极夜对决.html"
 guide = root / "docs" / "快速开始.txt"
 html = dist / f"{name}.html"
 archive = dist / f"{name}.zip"

@@ -2,7 +2,7 @@ import { testControls } from './controls.mjs';
 import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright-core';
-const url = new URL('../极夜对决-十三斗士.html', import.meta.url).href;
+const url = new URL('../极夜对决.html', import.meta.url).href;
 const browser = await chromium.launch({
   ...(process.env.CHROME_BIN
     ? { executablePath: process.env.CHROME_BIN }
@@ -157,7 +157,7 @@ try {
         exercises++;
       }
       setLesson(0);
-      for (let n of [...slots, 'nova', 'powerP', 'powerK', 'powerQ', 'wave', 'tech']) {
+      for (let n of [...slots, 'powerP', 'powerK', 'powerQ', 'wave', 'tech']) {
         resetDrill();
         advance(2);
         if (n === 'tech') technique(fs[0]);
@@ -254,7 +254,7 @@ try {
   });
   console.log('通过　训练、招式绘制、五关强化、胜负与平局、反击、特效回收', summary);
   await p.reload();
-  await wait('ready');
+  await wait('typeof ready!=="undefined" && ready');
   assert.deepEqual(await ev('[pref.scene,pref.visual,record.stage]'), [2, 1, 5]);
   const matrix = await ev(readFileSync(new URL('matrix.js', import.meta.url), 'utf8'));
   assert.equal(matrix.games, await ev('FIGHTERS.length * (FIGHTERS.length - 1) * 5'));

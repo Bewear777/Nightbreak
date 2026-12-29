@@ -6,7 +6,7 @@ const b = await chromium.launch({
 });
 try {
   const p = await b.newPage();
-  await p.goto(new URL('../极夜对决-十三斗士.html', import.meta.url).href);
+  await p.goto(new URL('../极夜对决.html', import.meta.url).href);
   await p.waitForFunction('ready');
   await p.evaluate('window.requestAnimationFrame=()=>{};pref.sound=false');
   await p.waitForTimeout(100);

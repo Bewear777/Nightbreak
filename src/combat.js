@@ -440,7 +440,46 @@ specs.push(
     ['九命铃舞', '爪、扑、回旋尾鞭接九连击', 'f2g1h3j5k', 4, 239, 20, 'slam', { avoid: 8 }],
   ],
 );
-const slots = ['rush', 'dragon', 'slide', 'spin', 'special', 'link', 'branch', 'ultra'];
+// Down + energy: independent 35-energy weapon arts. No super cut-in or shared
+// super pose track. Per-role timings, hit power, movement and hit effects differ.
+const downArts = [
+  ['烬爆反冲', '蓄热后双掌近身爆破，命中追加燃烧，自己后撤', '60', 9, 204, 1, 'stay', { downBurn: true, retreat: 1, recoil: 8, beats: [7, 10], dmg: [9, 23] }],
+  ['引雷回旋', '后撤引雷，再腾空回踢挑起对手', '263', 8, 224, 7, 'lift', { retreat: 1, hop: 6, downBolt: true, beats: [6, 7, 9], dmg: [8, 8, 17] }],
+  ['断水剑印', '单式居合留下延迟剑印，并短暂减缓对手', '2', 13, 305, 2, 'stay', { downSeal: true, echo: 1, beats: [11], dmg: [26] }],
+  ['旋刃归窝', '低身旋刃撞击，命中后翻退脱离', '514', 6, 198, 12, 'stay', { low: 1, roll: 1, recoil: 12, beats: [4, 8, 8], dmg: [7, 9, 17] }],
+  ['落英花屏', '面前展开环形花幕，两侧花瓣向外散射', '35', 11, 0, 0, 'cast', { downCast: true, beats: [10, 10] }],
+  ['脉冲反震', '原地蓄积能量，装甲抗击后震开敌人', '67', 14, 253, 0, 'stay', { armor: 1, downGuard: true, recoil: 5, beats: [8, 13], dmg: [7, 28] }],
+  ['锁魂回镰', '长镰回钩锁住中距对手，额外汲取生命', '62', 11, 322, 1, 'pull', { hook: 1, downDrain: true, beats: [9, 11], dmg: [9, 19] }],
+  ['寒光护盾', '架盾守势后盾缘回击，成功命中恢复防御', '61', 15, 231, 2, 'stay', { mirror: 1, downGuard: true, beats: [8, 12], dmg: [8, 20] }],
+  ['雷遁回身', '一刀诱敌，撤步借残影追斩', '305', 6, 223, 5, 'stay', { avoid: 8, retreat: 1, echo: 1, recoil: 8, beats: [5, 6, 10], dmg: [8, 8, 15] }],
+  ['金刚拒阵', '撑杖隔身横推，震退敌人并恢复防御', '52', 10, 322, 0, 'stay', { downGuard: true, downPush: true, beats: [7, 13], dmg: [10, 22] }],
+  ['星环拒斥', '身前释放扩张星环，击中时向外排斥', '76', 12, 0, 0, 'cast', { downCast: true, beats: [9, 10] }],
+  ['警棍锁肘', '警棍上扣再横压，延长硬直并削减防御', 'g4d', 8, 228, 4, 'stay', { downSeal: true, downBreak: true, beats: [5, 8, 10], dmg: [8, 9, 15] }],
+  ['金铃绊步', '翻滚绕足后甩尾，命中后弹回并延长定身', 'k54', 5, 205, 11, 'stay', { low: 1, recoil: 10, downSeal: true, beats: [4, 7, 8], dmg: [7, 9, 16] }],
+];
+downArts.forEach((spec, id) => specs[id].push(spec));
+const slots = ['rush', 'dragon', 'slide', 'spin', 'special', 'link', 'branch', 'ultra', 'downArt'];
+function castDownArt(f) {
+  // Finite directional projectiles: unlike the tracking flower volley and
+  // the attracting star core, these spread outwards from the fighter.
+  const d = f.dir;
+  if (f.id === 4) {
+    for (let j = 0; j < 3; j++) projectile(f, {
+      kind: 'downPetals', x: f.x + d * (85 + j * 27), y: 48 + j * 59,
+      speed: 9 + j * 4, vy: (j - 1) * 1.35, heavy: true,
+      life: 54, radius: 76, damage: 11, part: j,
+    });
+  } else {
+    for (let j = 0; j < 2; j++) projectile(f, {
+      kind: 'downStars', x: f.x + d * (90 + j * 28), y: 105,
+      speed: 13 + j * 6, heavy: true, wide: true, delay: j * 13,
+      radius: 112, life: 45, damage: 17, part: j,
+    });
+  }
+  trace(f, f.x + d * 75, 100, 'pulse', 18);
+  fx('blast', 1.12, 0.74);
+}
+
 // Motion attacks have their own pose tracks, hit timing and movement.
 const arts = ['pressArc', 'riseArc', 'stepArc', 'backArc', 'castArc', 'finalArc'];
 const artTable = [
@@ -583,13 +622,13 @@ function changeRange() {
 }
 
 const forms = Object.fromEntries(
-  [...arts, ...slots, 'nova', 'powerP', 'powerK', 'powerQ'].map((n) => [n, 1]),
+  [...arts, ...slots, 'powerP', 'powerK', 'powerQ'].map((n) => [n, 1]),
 );
 const signature = specs.map((s) => s[4]);
 const normals = ['jab', 'cross', 'kick', 'knee'],
   airMoves = ['airP', 'airK', 'airEnd'],
   finishers = ['upper', 'high', 'rise'];
-const isSuper = (n) => n === 'ultra' || n === 'nova' || n === 'finalArc';
+const isSuper = (n) => n === 'ultra' || n === 'finalArc';
 const normalKeys = ['jab', 'cross', 'upper', 'kick', 'knee', 'high', 'airP', 'airK', 'airEnd'];
 const weaponPoses = styles.map((s, id) => {
   FIGHTERS[id].tag = s[0];
@@ -738,7 +777,7 @@ function attack(f, n) {
     opts.shot = big ? 'charged' : 'basic';
     f.fired = Math.round(waveCooldown(id) * (!f.i && hasBoon('focus') ? 0.6 : 1));
   } else {
-    let idx = slots.indexOf(n === 'nova' ? 'ultra' : n),
+    let idx = slots.indexOf(n),
       ph;
     if (n === 'powerP' || n === 'powerK') {
       const leg = n === 'powerK';
@@ -756,8 +795,8 @@ function attack(f, n) {
       if (idx < 0) idx = arts.indexOf(n) % 3;
       [name, , ph, s, reach, drive, ending] = spec;
       opts = { ...spec[7] };
-      if (n === 'special' || n === 'castArc') {
-        barEnergy(f, -SKILL_COST);
+      if (n === 'special' || n === 'castArc' || n === 'downArt') {
+        barEnergy(f, -(n === 'downArt' ? DOWN_COST : SKILL_COST));
         fx('guard', 1.63, 0.72);
       }
       wind = keyPose(
@@ -779,7 +818,6 @@ function attack(f, n) {
       frames =
         {
           ultra: [32, 34, 35, 36, 38, 39],
-          nova: [32, 34, 35, 36, 38, 39],
           special: [33, 35],
           branch: [36, 37],
           powerP: [35],
@@ -803,7 +841,7 @@ function attack(f, n) {
     }
     if (idx >= 5 && idx < 7) stun = 24;
   }
-  if (name) callMove(f, (n === 'nova' ? '极 · ' : '') + name);
+  if (name) callMove(f, name);
   if (!f.y) f.vx = 0;
   f.atk = {
     n,
@@ -831,6 +869,11 @@ function attack(f, n) {
     origin: f.x,
     from: f.dir,
   };
+  if (n === 'downArt') {
+    f.atk.beats = opts.beats.slice();
+    f.atk.active = opts.beats.reduce((a, b) => a + b, 0);
+    f.atk.rec = 21;
+  }
   if (arts.includes(n)) {
     const a = f.atk;
     a.beats = frames.map((_, j) => (j === frames.length - 1 ? 9 : 4 + ((id + j + arts.indexOf(n)) % 4)));
@@ -874,7 +917,7 @@ function tryMove(f, key, dx) {
     a.last &&
     !p.block &&
     a.t >= a.s + 2 &&
-    ((slots.slice(0, 7).includes(a.n) && arts.includes(key)) ||
+    (((slots.slice(0, 7).includes(a.n) || a.n === 'downArt') && arts.includes(key)) ||
       (arts.slice(0, 4).includes(a.n) && key === 'finalArc'));
   if (a && !chain && !cancel) return false;
   if (f.y > 0) {
@@ -889,8 +932,9 @@ function tryMove(f, key, dx) {
     }
     return false;
   }
-  if ((key === 'special' || key === 'castArc') && f.energy < SKILL_COST) {
-    if (!f.i || local) setMsg('专属技需要 25 能量 · 当前 ' + f.energy, f.i);
+  const cost = key === 'downArt' ? DOWN_COST : SKILL_COST;
+  if (['special', 'castArc', 'downArt'].includes(key) && f.energy < cost) {
+    if (!f.i || local) setMsg('专属技需要 ' + cost + ' 能量 · 当前 ' + f.energy, f.i);
     return true;
   }
   let prev = chain ? a.n : f.carry ? f.prev : '';
@@ -947,6 +991,7 @@ function runMove(f, p) {
   if (step === -2) fx('whoosh', id === 5 ? 0.8 : id === 8 ? 1.93 : 1.36, 0.54);
   if (o.retreat && step < 0) f.x -= f.dir * 4.3;
   if (step === 0) {
+    if (o.downCast) castDownArt(f);
     if (o.salvo) salvo(f, p);
     if (o.shot) castGroup(f, o.shot);
     if (o.hop) {
@@ -976,10 +1021,8 @@ function runMove(f, p) {
           power = n.startsWith('power');
         a.damage = ult
           ? a.last
-            ? n === 'nova'
-              ? 28
-              : 22
-            : Math.ceil((n === 'nova' ? 53 : 42) / (count - 1))
+            ? 22
+            : Math.ceil(42 / (count - 1))
           : power
             ? count === 1
               ? 25
@@ -995,7 +1038,9 @@ function runMove(f, p) {
                   : count > 2
                     ? 6
                     : 8;
-        if (n === 'finalArc') {
+        if (n === 'downArt') {
+          a.damage = o.dmg[k];
+        } else if (n === 'finalArc') {
           a.damage = a.last ? 31 : 10;
           o.crush = a.last;
         } else if (n === 'tech') a.damage = a.last ? 14 : Math.ceil(13 / (count - 1));
@@ -1003,7 +1048,7 @@ function runMove(f, p) {
           a.damage += a.last ? [1, 0, 0, -1, -1, 4, 0, 2, -2, 1, -1, 1, -1][id] : 0;
         }
         if (id === 11 && a.revenge && a.last) a.damage += 9;
-        a.push = a.last ? (a.ending === 'lift' ? 3.7 : a.ending === 'stay' ? 3.4 : 8) : 1.2;
+        a.push = o.downPush && a.last ? 19 : a.last ? (a.ending === 'lift' ? 3.7 : a.ending === 'stay' ? 3.4 : 8) : 1.2;
         a.h =
           a.pose === 28 || (a.pose === 31 && o.ground)
             ? 55
@@ -1578,6 +1623,26 @@ function onHit(f, p, a, dir, y) {
       p.stun = 31;
     }
   }
+  if (n === 'downArt' && fin) {
+    if (o.downBurn) extra(f, p, 'burn', 12, 8);
+    if (o.downBolt) extra(f, p, 'bolt', 7, 7);
+    if (o.downSeal) {
+      p.stun = Math.max(p.stun, 34);
+      trace(f, p.x, p.y + 95, 'pulse', 16);
+    }
+    if (o.downBreak) p.guard = Math.max(0, p.guard - 22);
+    if (o.downGuard) {
+      f.guard = Math.min(100, f.guard + 24);
+      aura(f.x, f.y + 100, f.dir, f.id, 'parry');
+    }
+    if (o.downDrain) {
+      const heal = Math.min(14, HP - f.hp);
+      f.hp += heal;
+      if (heal) word(f, '+' + heal, '#b9ffcd');
+    }
+    if (o.recoil) f.knock = -dir * o.recoil;
+  }
+  if (kind === 'downStars') { p.knock = dir * 16; trace(f, p.x, p.y + 100, 'pulse', 15); }
   if (n === 'pressArc' && fin) {
     if (id === 3) {
       f.vx = -dir * 6;
@@ -1744,7 +1809,7 @@ function contact(f, p, a, dir, y) {
     p.flash = 4;
     p.combo = p.comboLife = p.damage = p.chase = p.carry = 0;
     p.pursuit = false;
-    if (!ult && n !== 'special' && !a.kind) barEnergy(f, form ? 5 : hard ? 13 : 8);
+    if (!ult && n !== 'special' && n !== 'downArt' && !a.kind) barEnergy(f, form ? 5 : hard ? 13 : 8);
     else if (a.kind === 'basic') barEnergy(f, 6);
     barEnergy(p, hard ? 12 : 8);
     const lift = a.ending === 'lift' && fin;
@@ -1813,7 +1878,8 @@ function contact(f, p, a, dir, y) {
 
 const CHARGE = 34,
   BREAK_COST = 35,
-  SKILL_COST = 25;
+  SKILL_COST = 25,
+  DOWN_COST = 35;
 function resetDrill() {
   roundStart();
   age = 74;
@@ -2064,7 +2130,7 @@ function updateShots() {
 // Read at press, decide on release, so a long hold always wins over a quick shortcut.
 const shortcuts = {
   6: { P: 'rush', K: 'slide', Q: 'special' },
-  2: { P: 'dragon', K: 'branch', Q: 'nova' },
+  2: { P: 'dragon', K: 'branch', Q: 'downArt' },
   4: { P: 'link', K: 'spin' },
 };
 function guardEdge(f) {
