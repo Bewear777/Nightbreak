@@ -91,6 +91,7 @@ function menu() {
   let w = Math.min(W * 0.457, 540);
   g.drawImage(pic[3], M - w * 0.5, 110 - w / 6 + (soft() ? 0 : Math.sin(anim * 0.028) * 1.7), w, w / 3);
   moto(M, 202);
+  txt("7.0  ·  重铸版", W-30, 23, 16, "#cfe7ff", "right", .045, 2);
   modes.forEach(([name, detail, accent], i) => {
     let selected = i === menuIndex,
       wide = modeWidth() + (selected ? 20 : 0),
@@ -326,20 +327,21 @@ function settings() {
   clearInput();
   updateMusic();
 }
-const settingKeys = ['effects', 'music', 'controls', 'visual'];
+const settingKeys = ['effects', 'music', 'controls', 'visual', 'artStyle'];
 function settingChange(row, d) {
   let k = settingKeys[row];
   settingRow = row;
   if (row < 2) {
     pref[k] = clamp(pref[k] + d * 5, 0, 100);
     if (d > 0) pref.sound = true;
-  } else pref[k] = (pref[k] + 3 + d) % 3;
+  } else if (row === 4) pref[k] = 1 - pref[k];
+  else pref[k] = (pref[k] + 3 + d) % 3;
   save();
   updateMusic();
   fx('select');
 }
 function settingKey(code, d) {
-  if (['KeyW', 'KeyS', 'ArrowUp', 'ArrowDown'].includes(code)) settingRow = (settingRow + d + 4) % 4;
+  if (['KeyW', 'KeyS', 'ArrowUp', 'ArrowDown'].includes(code)) settingRow = (settingRow + d + 5) % 5;
   else settingChange(settingRow, d);
 }
 function dragVolume(x) {
@@ -356,11 +358,11 @@ function settingsPanel() {
   iconButton(M + 260, 95, 'close', back, 21);
   iconButton(M - 250, 95, 'sound', toggleSound, 22);
   settingKeys.forEach((k, i) => {
-    let y = 172 + 75 * i,
+    let y = 172 + 62 * i,
       v = pref[k],
       on = i === settingRow;
     slab(M, y, 551, 61, on ? '#1c3253' : '#101f3b', on ? '#f6d95b' : '#344c72', 11, 1.3);
-    txt(['动作音效', '背景音乐', '操作提示', '画面特效'][i], M - 247, y, 21, on ? gold : milk, 'left');
+    txt(['动作音效', '背景音乐', '操作提示', '画面特效', '角色美术'][i], M - 247, y, 21, on ? gold : milk, 'left');
     for (let d of [-1, 1]) {
       let x = M + 64 + d * 179;
       chevron(x, y, d, 9, ice, 3);
@@ -373,7 +375,7 @@ function settingsPanel() {
       for (let j = 0; j <= 20; j++) target(M - 73 + j * 9.4, y, 10, 44, () => settingChange(i, j - v / 5));
       txt(v + '%', M + 169, y, 19, milk);
     } else {
-      const names = i === 2 ? ['自动切换', '键盘', '触屏'] : ['完整', '柔和', '精简'];
+      const names = i===4?['重铸关节','经典立绘']:i===2?['自动切换','键盘','触屏']:['完整','柔和','精简'];
       txt(names[v], M + 64, y, 22, ice);
     }
   });

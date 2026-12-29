@@ -329,7 +329,7 @@ function attackOffset(f) {
   return 0;
 }
 
-function sprite(id, pose, x, y, dir = 1, size = 1, flash = false) {
+function legacySprite(id, pose, x, y, dir = 1, size = 1, flash = false) {
   if (id >= 11) return castSprite(id, pose, x, y, dir, size, flash);
   if (pose >= 24) return newFrame(id, pose, x, y, dir, size, flash);
 
@@ -384,7 +384,7 @@ function sprite(id, pose, x, y, dir = 1, size = 1, flash = false) {
   }
   g.restore();
 }
-function head(id, x, y, w, h, dir = 1) {
+function legacyHead(id, x, y, w, h, dir = 1) {
   if (id >= 11) return castHead(id, x, y, w, h, dir);
   let k = fighterSheet(id),
     [u, v, b, d] = atlas[k][0];
@@ -614,3 +614,10 @@ function guide() {
   }
   flashBtn(M, 536, 212, 47, '返 回', back);
 }
+
+// Default presentation is the new articulated 7.0 fighter rig.
+function sprite(id,pose,x,y,dir=1,size=1,flash=false){
+  if(pref.artStyle===1)return legacySprite(id,pose,x,y,dir,size,flash);
+  drawReforgedFighter(id,pose,x,y,dir,size,flash,reforgePoseMotion(id,pose));
+}
+function head(id,x,y,w,h,dir=1){ if(pref.artStyle===1)return legacyHead(id,x,y,w,h,dir); drawReforgedHead(id,x,y,w,h,dir); }

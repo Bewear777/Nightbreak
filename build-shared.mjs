@@ -11,11 +11,14 @@ const modules = [
   'keyboard',
   'input',
   'art',
+  'reforge',
+  'choreography',
   'stage',
   'lobby',
   'effects',
   'vfx',
   'hud',
+  'cinematics',
   'loop',
 ];
 const inlineImage = (data) => 'data:image/webp;base64,' + data.toString('base64');

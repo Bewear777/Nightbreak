@@ -47,7 +47,7 @@ function draw() {
       else banner('开 战', '', 78);
     }
     if (state === 'end' && age > 12) roundVerdict();
-    if (superCut) superScreen();
+    if (superCut) renderReforgeCutin();
   }
   if (overlay) overlayScreen();
 }

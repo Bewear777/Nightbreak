@@ -180,6 +180,7 @@ let pref = {
   music: 55,
   effects: 80,
   controls: 0,
+  artStyle: 0, // 0 articulated redraw, 1 classic painted sprite
   visual: matchMedia('(prefers-reduced-motion: reduce)').matches ? 1 : 0,
   who: 0,
   cpu: 1,
@@ -199,6 +200,7 @@ try {
   )
     Object.assign(pref, q);
 } catch (e) {}
+if (![0,1].includes(pref.artStyle)) pref.artStyle=0;
 for (let key of ['controls', 'visual']) if (![0, 1, 2].includes(pref[key])) pref[key] = 0;
 for (let key of ['music', 'effects'])
   if (!Number.isFinite(pref[key]) || pref[key] < 0 || pref[key] > 100) pref[key] = key === 'music' ? 55 : 80;

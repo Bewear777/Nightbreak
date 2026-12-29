@@ -43,7 +43,7 @@ const tablet = {
 };
 async function smoke(engine) {
   const browser = await engine.launch(
-    engine === chromium ? { channel: process.env.CHROME_CHANNEL || 'chrome' } : {},
+    engine === chromium ? (process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{channel:process.env.CHROME_CHANNEL||'chrome'}) : {},
   );
   const errors = [];
   let page;
@@ -169,7 +169,7 @@ async function smoke(engine) {
   }
 }
 try {
-  for (const engine of [webkit, chromium]) await smoke(engine);
+  for (const engine of (process.env.TEST_ENGINE==='chromium'?[chromium]:process.env.TEST_ENGINE==='webkit'?[webkit]:[webkit,chromium])) await smoke(engine);
 } finally {
   if (!external) server.close();
 }

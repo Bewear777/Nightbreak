@@ -5,7 +5,7 @@ from subprocess import run
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 root = Path(__file__).resolve().parent
-version = "v1.1.0"
+version = "v7.0.0"
 name = f"Nightbreak-{version}"
 run(["node", "build.mjs"], cwd=root, check=True)
 dist = root / "dist"

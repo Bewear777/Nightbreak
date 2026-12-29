@@ -21,7 +21,7 @@ function poseOf(f) {
 }
 function ghost(f) {
   if (lowFx() && trail.length >= 2) return;
-  trail.push({ x: f.x, y: f.y, id: f.id, pose: poseOf(f), dir: f.dir, life: 8 });
+  trail.push({ x: f.x, y: f.y, id: f.id, pose: poseOf(f), motion: reforgeMotion(f,poseOf(f)), dir: f.dir, life: 8 });
 }
 function word(f, t, c) {
   texts.push({ x: f.x, y: 220 + f.y, t, c, life: 38 });
@@ -992,7 +992,7 @@ function arena() {
   g.translate(M, floorY);
   g.scale(zoom, zoom);
   g.translate(-camX, 0);
-  if (!lowFx()) grandStage();
+  for (const f of fs) renderReforgeUltimate(f);
   groundLight();
   for (let f of fs) {
     let sh = 1 - f.y * 0.0022;
@@ -1002,12 +1002,14 @@ function arena() {
   for (let t of trail) {
     g.save();
     g.globalAlpha = t.life * (soft() ? 0.022 : 0.038);
-    sprite(t.id, t.pose, t.x, -t.y, t.dir);
+    if(pref.artStyle===1)legacySprite(t.id,t.pose,t.x,-t.y,t.dir);
+    else drawReforgedFighter(t.id,t.pose,t.x,-t.y,t.dir,1,false,t.motion || reforgePoseMotion(t.id,t.pose));
     g.restore();
   }
   let front = fs[1].atk || fs[1].y > 0 ? 1 : 0;
   actor(fs[1 - front]);
   actor(fs[front]);
+  for(const f of fs) renderReforgeImpact(f);
   for (let b of bullets) {
     if (!b.delay) paintShot(b);
     else if (b.sigil && !b.speed) {
@@ -1027,74 +1029,21 @@ function arena() {
     g.restore();
   }
 }
-// Cache lit cutouts by pose. Keep alpha edges intact, including hair and weapon tips.
-const litFrames = new Map();
-function litActor(f, pose, dy, p) {
-  const a = f.atk,
-    secret = a && arts.includes(a.n),
-    y = -f.y + dy + attackOffset(f);
-  if (soft() || f.flash || pose < 0) return sprite(f.id, pose, f.x, y, f.dir, 1, f.flash > 0);
-  const key = f.id * 100 + pose;
-  let img = litFrames.get(key);
-  if (!img) {
-    img = document.createElement('canvas');
-    img.width = 840;
-    img.height = 480;
-    const ctx = g;
-    try {
-      g = img.getContext('2d');
-      sprite(f.id, pose, 370, 411, 1, 1, false);
-      g.globalCompositeOperation = 'source-atop';
-      g.fillStyle = grad(268, 377, 492, 180, '#0e103e68', '#14134a11', '#ffe2ab12', p.light + '4a');
-      g.fillRect(0, 0, 840, 480);
-    } finally {
-      g = ctx;
-    }
-    if (litFrames.size >= 24) litFrames.delete(litFrames.keys().next().value);
-    litFrames.set(key, img);
-  }
-  g.save();
-  g.translate(f.x, y);
-  g.scale(f.dir, 1);
-  if (secret) {
-    const t = clamp((a.t - a.s) / a.active, 0, 1),
-      swing = Math.sin(t * PI);
-    const lean = [0.12, -0.2, 0.19, -0.1, -0.06, 0.08][arts.indexOf(a.n)];
-    g.transform(1, -0.025 * swing, -lean * swing, 1 + (a.n === 'stepArc' ? -0.14 : 0.04) * swing, 0, 0);
-    if (swing > 0.01) {
-      g.save();
-      g.globalCompositeOperation = 'lighter';
-      for (let i = 1; i <= 3; i++) {
-        g.globalAlpha = (0.16 * swing) / i;
-        g.drawImage(img, -370 - i * 22, -411 + (a.n === 'riseArc' ? i * 20 : 0));
-      }
-      g.restore();
-    }
-  }
-  g.drawImage(img, -370, -411);
-  if (secret && a.t >= a.s && a.t < a.s + a.active) {
-    const t = (a.t - a.s) / a.active,
-      j = arts.indexOf(a.n);
-    g.globalCompositeOperation = 'lighter';
-    if (j === 5) {
-      orbit(0, -110, 148, t * 4, p, true);
-      for (let k = 0; k < 6; k++)
-        star(
-          Math.cos(t * 6 + (k * PI) / 3) * 148,
-          -110 + Math.sin(t * 6 + (k * PI) / 3) * 148,
-          10,
-          p.light,
-          4,
-          0.28,
-          t,
-        );
-    }
-    if (j === 4) orbit(83, -106, 55, t * 5, p, true);
-    else if (j === 2) for (let k = 0; k < 4; k++) slash(32, -12 - k * 7, 138 - k * 20, 0, -12, 6, p);
-    else if (j === 1) slash(70, -114, 144, -1.34, 48, 13, p);
-    else if (j === 3) slash(93, -110, 120, 0.5 - t, -60, 12, p);
-    else for (let k = 0; k < 3; k++) slash(116, -90 - k * 16, 110, Math.sin(t * 6) * 0.53, -26, 5, p);
-  }
+// Use the articulated body every frame rather than stretching one cached atlas pose.
+// Attack startup, active and recovery are driven by reforgeMotion; the gameplay hitbox stays untouched.
+function litActor(f,pose,dy,p){
+  const a=f.atk, motion=reforgeMotion(f,pose), y=-f.y+dy;
+  if(pref.artStyle===1)legacySprite(f.id,pose,f.x,y+attackOffset(f),f.dir,1,f.flash>0);
+  else drawReforgedFighter(f.id,pose,f.x,y,f.dir,1,f.flash>0,motion);
+  if(!a || !arts.includes(a.n) || a.t<a.s || a.t>=a.s+a.active || soft()) return;
+  const t=(a.t-a.s)/a.active,j=arts.indexOf(a.n);
+  g.save();g.translate(f.x,y);g.scale(f.dir,1);g.globalCompositeOperation='lighter';
+  if(j===4) orbit(82,-106,42,t*5,p,true);
+  else if(j===2) for(let k=0;k<3;k++) slash(35,-12-k*7,110-k*17,0,-12,4,p);
+  else if(j===1) slash(65,-114,115,-1.34,48,9,p);
+  else if(j===3) slash(88,-110,100,.5-t,-50,8,p);
+  else if(j===5) orbit(0,-110,130,t*4,p,true);
+  else slash(105,-98,104,Math.sin(t*6)*.5,-20,5,p);
   g.restore();
 }
 function sigilFX(s, c) {
